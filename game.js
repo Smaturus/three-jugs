@@ -18,6 +18,7 @@
   var frameState = core.frameState;
   var resolveLang = core.resolveLang;
   var normalizeLang = core.normalizeLang;
+  var jugImagePath = core.jugImagePath;
 
   var api = {
     CAP: CAP,
@@ -208,10 +209,6 @@
     window.requestAnimationFrame(function () {
       positionCoasters();
     });
-  }
-
-  function jugImagePath(key, amount) {
-    return "assets/english-club/jug" + CAP[key] + "_" + amount + ".png";
   }
 
   function preloadJugImages() {

@@ -8,6 +8,11 @@
     c: { x: 48, y: 300 }
   };
 
+  // Путь к PNG графина по ключу a/b/c и текущему объёму в литрах.
+  function jugImagePath(key, amount) {
+    return "assets/english-club/jug" + CAP[key] + "_" + amount + ".png";
+  }
+
   function clone(state) {
     return { a: state.a, b: state.b, c: state.c };
   }
@@ -234,6 +239,7 @@
     CAP: CAP,
     START: START,
     CORNER: CORNER,
+    jugImagePath: jugImagePath,
     clone: clone,
     pour: pour,
     isWin: isWin,

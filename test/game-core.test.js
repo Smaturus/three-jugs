@@ -1,5 +1,7 @@
 var test = require("node:test");
 var assert = require("node:assert/strict");
+var fs = require("node:fs");
+var path = require("node:path");
 var game = require("../game-core.js");
 
 test("initial capacities and start state", function () {
@@ -224,4 +226,140 @@ test("frameState shows whole liters that still sum to 8", function () {
     }
     state = next;
   });
+});
+
+test("solve returns an optimal 7-move path from START", function () {
+  var path = game.solve(game.START);
+  assert.equal(path.length, 7);
+
+  var state = game.START;
+  path.forEach(function (move) {
+    var next = game.pour(state, move[0], move[1]);
+    assert.ok(next, "each optimal move must be a successful pour");
+    state = next;
+  });
+  assert.equal(game.isWin(state), true);
+
+  var invalidPath = [
+    ["a", "b"],
+    ["a", "c"],
+    ["b", "a"],
+    ["c", "b"],
+    ["a", "c"],
+    ["b", "a"],
+    ["c", "b"]
+  ];
+  assert.equal(invalidPath.length, 7);
+  var broken = game.START;
+  var finished = true;
+  invalidPath.forEach(function (move) {
+    var next = game.pour(broken, move[0], move[1]);
+    if (!next) {
+      finished = false;
+      return;
+    }
+    broken = next;
+  });
+  assert.equal(finished && game.isWin(broken), false);
+});
+
+test("reachable states from START and solve coverage", function () {
+  var total = game.START.a + game.START.b + game.START.c;
+  assert.equal(total, 8);
+
+  var legal = [];
+  var b;
+  var c;
+  for (c = 0; c <= game.CAP.c; c += 1) {
+    for (b = 0; b <= game.CAP.b; b += 1) {
+      var a = total - b - c;
+      if (a >= 0 && a <= game.CAP.a) {
+        legal.push({ a: a, b: b, c: c });
+      }
+    }
+  }
+  assert.equal(legal.length, 24);
+
+  function stateKey(item) {
+    return item.a + "," + item.b + "," + item.c;
+  }
+
+  var keys = ["a", "b", "c"];
+  var queue = [game.START];
+  var reachable = {};
+  reachable[stateKey(game.START)] = game.START;
+  while (queue.length) {
+    var current = queue.shift();
+    keys.forEach(function (fromJug) {
+      keys.forEach(function (toJug) {
+        var next = game.pour(current, fromJug, toJug);
+        if (!next) return;
+        var key = stateKey(next);
+        if (reachable[key]) return;
+        reachable[key] = next;
+        queue.push(next);
+      });
+    });
+  }
+
+  var reachableList = Object.keys(reachable).map(function (key) {
+    return reachable[key];
+  });
+  assert.equal(reachableList.length, 16);
+
+  reachableList.forEach(function (state) {
+    assert.equal(state.a + state.b + state.c, 8);
+    assert.ok(state.a >= 0 && state.a <= game.CAP.a);
+    assert.ok(state.b >= 0 && state.b <= game.CAP.b);
+    assert.ok(state.c >= 0 && state.c <= game.CAP.c);
+  });
+
+  var expectedUnreachable = [
+    { a: 2, b: 4, c: 2 },
+    { a: 3, b: 3, c: 2 },
+    { a: 3, b: 4, c: 1 },
+    { a: 4, b: 2, c: 2 },
+    { a: 4, b: 3, c: 1 },
+    { a: 5, b: 1, c: 2 },
+    { a: 5, b: 2, c: 1 },
+    { a: 6, b: 1, c: 1 }
+  ];
+  var unreachable = legal.filter(function (state) {
+    return !reachable[stateKey(state)];
+  });
+  assert.equal(unreachable.length, 8);
+  assert.deepEqual(
+    unreachable.map(stateKey).sort(),
+    expectedUnreachable.map(stateKey).sort()
+  );
+
+  reachableList.forEach(function (state) {
+    var path = game.solve(state);
+    assert.notEqual(path, null);
+    if (game.isWin(state)) {
+      assert.deepEqual(path, []);
+      return;
+    }
+    assert.ok(path.length > 0);
+    var walk = { a: state.a, b: state.b, c: state.c };
+    path.forEach(function (move) {
+      walk = game.pour(walk, move[0], move[1]);
+      assert.ok(walk);
+    });
+    assert.equal(game.isWin(walk), true);
+  });
+});
+
+test("jugImagePath points to existing PNG assets", function () {
+  var checked = 0;
+  ["a", "b", "c"].forEach(function (key) {
+    var amount;
+    for (amount = 0; amount <= game.CAP[key]; amount += 1) {
+      var relative = game.jugImagePath(key, amount);
+      var absolute = path.join(__dirname, "..", relative);
+      assert.equal(fs.existsSync(absolute), true, relative);
+      checked += 1;
+    }
+  });
+  assert.equal(checked, 19);
 });

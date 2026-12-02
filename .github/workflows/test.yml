@@ -16,8 +16,5 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Run tests
-        run: npm test
-
       - name: Run tests with coverage thresholds
         run: npm run test:coverage
