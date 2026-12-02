@@ -19,23 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-Scope of the MIT License
-
-The MIT License above applies only to the source code of this project
-(for example HTML, CSS, JavaScript, and related documentation text).
-
-Visual assets and interface artwork (including files under assets/ and similar
-media) are excluded from the MIT License. All applicable rights are reserved.
-
-The game is freely available to play online.
-
----
-
-Authors / Credits
-
-Concept, mathematical approach and AI-assisted development — Sergey Matyukhin.
-
-Visual concept and interface design — Nadezhda S.

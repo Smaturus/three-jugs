@@ -1,59 +1,38 @@
-# Три графина / Three Decanters
+# Three Decanters / Три графина
 
 [![Tests](https://github.com/Smaturus/three-jugs/workflows/Tests/badge.svg)](https://github.com/Smaturus/three-jugs/actions/workflows/test.yml)
-
 ![Three Decanters gameplay preview](assets/preview.jpg)
 
-Интерактивная головоломка: графины на 8, 5 и 3 литра. Старт `(8, 0, 0)`, цель `(4, 4, 0)`. Переливание только между графинами; доливать и выливать нельзя.
+**English.** Interactive puzzle (8, 5, 3 liters; start `(8, 0, 0)`, goal `(4, 4, 0)`), mapped to billiard trajectories in barycentric coordinates via M.C.K. Tweedie (1939) and Coxeter/Greitzer *Geometry Revisited* (1967). Features undo, auto-mode (3s), and RU | EN / `?lang=en` language switch.
 
-Состояние показано и на графинах, и на треугольнике (барицентрические координаты). Есть отмена хода, новая партия и авто-режим с паузой 3 секунды.
+**Русский.** Интерактивная головоломка (графины 8, 5 и 3 л; старт `(8, 0, 0)`, цель `(4, 4, 0)`), связанная с траекториями бильярда в барицентрических координатах (М. Твиди, 1939; Коксетера и Грейтцера, 1967). Есть отмена хода, авто-режим и переключение RU | EN / `?lang=en`.
 
-**English.** Three Decanters is an interactive puzzle: decanters of 8, 5, and 3 liters. Start `(8, 0, 0)`, goal `(4, 4, 0)`. Pour only from one decanter to another; you cannot add or discard liquid.
+## Run / Запуск
 
-The state is shown both on the decanters and on the triangle (barycentric coordinates). You can undo a move, start a new game, and use auto mode with a 3-second pause. Switch languages with RU | EN, or open the page with `?lang=en`.
-
-## Запуск / Run
-
-Откройте `index.html` в браузере или поднимите локальный сервер из этой папки:
-
+Open `index.html` or run a local server:
 ```powershell
 python -m http.server 8766 --bind 127.0.0.1
 ```
+(http://127.0.0.1:8766/) / Откройте `index.html` или запустите локальный сервер выше.
 
-Затем откройте http://127.0.0.1:8766/
+## Stack / Стек
 
-Open `index.html` in a browser, or start a local server from this folder with the command above. Then open http://127.0.0.1:8766/
+Static page (HTML, CSS, JavaScript), no build or backend. / Статическая страница без сборки и бэкенда.
 
-## Стек / Stack
+## Tests / Тесты
 
-Статическая страница: HTML, CSS, JavaScript. Без сборки и без бэкенда.
-
-A static page: HTML, CSS, and JavaScript. No build step and no backend.
-
-## Тесты / Tests
-
-Чистая логика вынесена в `game-core.js`. Покрыто: вместимость и старт, валидные/невалидные переливания, сохранение объёма, win/`solve`, session (ходы, undo/reset, язык, блокировка после победы), граничные параметры. Порог coverage для `game-core.js`: ≥80% lines/branches/functions.
-
+Core logic in `game-core.js` (≥80% coverage on capacities, pours, win/solve, session state, edge cases).
 ```powershell
 npm test
 npm run test:coverage
 ```
+CI via [Actions](https://github.com/Smaturus/three-jugs/actions). / Логика в `game-core.js` (покрытие ≥80%). Командами выше и в CI.
 
-CI: [Actions](https://github.com/Smaturus/three-jugs/actions) — те же команды на каждый push и pull request.
+## License / Лицензия
 
-Pure game logic lives in `game-core.js`. Coverage includes capacities/start, valid/invalid pours, volume invariant, win/`solve`, session (moves, undo/reset, language, post-win lock), and edge-case parameters. CI runs on every push and pull request.
+Source code (HTML, CSS, JavaScript) under [MIT](LICENSE); visual assets and interface design under [LICENSE-ASSETS.md](LICENSE-ASSETS.md). / Исходный код (HTML, CSS, JavaScript) — [MIT](LICENSE); визуальные ассеты и дизайн интерфейса — [LICENSE-ASSETS.md](LICENSE-ASSETS.md).
 
+## Credits / Авторы
 
-## Лицензия / License
-
-Source code is licensed under the MIT License.
-
-Visual assets and interface artwork are excluded from the MIT License. All applicable rights are reserved.
-
-The game is freely available to play online.
-
-## Авторы / Credits
-
-Concept, mathematical approach and AI-assisted development — Sergey Matyukhin.
-
-Visual Concept & UI Design — [Nadezhda S. (@Nadezhda-S-design)](https://github.com/Nadezhda-S-design)
+Concept, Mathematical Modeling & AI-Assisted Development — Sergey Matyukhin  
+Visual Concept & Interface Design — [Nadezhda S. (@Nadezhda-S-design)](https://github.com/Nadezhda-S-design)
