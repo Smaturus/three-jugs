@@ -1,5 +1,7 @@
 # Три графина / Three Decanters
 
+[![Tests](https://github.com/Smaturus/three-jugs/actions/workflows/test.yml/badge.svg)](https://github.com/Smaturus/three-jugs/actions/workflows/test.yml)
+
 Интерактивная головоломка: графины на 8, 5 и 3 литра. Старт `(8, 0, 0)`, цель `(4, 4, 0)`. Переливание только между графинами; доливать и выливать нельзя.
 
 Состояние показано и на графинах, и на треугольнике (барицентрические координаты). Есть отмена хода, новая партия и авто-режим с паузой 3 секунды.
@@ -25,6 +27,20 @@ Open `index.html` in a browser, or start a local server from this folder with th
 Статическая страница: HTML, CSS, JavaScript. Без сборки и без бэкенда.
 
 A static page: HTML, CSS, and JavaScript. No build step and no backend.
+
+## Тесты / Tests
+
+Чистая логика вынесена в `game-core.js`. Покрыто: вместимость и старт, валидные/невалидные переливания, сохранение объёма, win/`solve`, session (ходы, undo/reset, язык, блокировка после победы), граничные параметры. Порог coverage для `game-core.js`: ≥80% lines/branches/functions.
+
+```powershell
+npm test
+npm run test:coverage
+```
+
+CI: [Actions](https://github.com/Smaturus/three-jugs/actions) — те же команды на каждый push и pull request.
+
+Pure game logic lives in `game-core.js`. Coverage includes capacities/start, valid/invalid pours, volume invariant, win/`solve`, session (moves, undo/reset, language, post-win lock), and edge-case parameters. CI runs on every push and pull request.
+
 
 ## Лицензия / License
 

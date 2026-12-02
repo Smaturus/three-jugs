@@ -1,66 +1,33 @@
-/* Три графина: закрытая система a + b + c = 8 и те же ходы на треугольнике. */
+/* Три графина: UI поверх чистой логики из game-core.js. */
 (function () {
-  var CAP = { a: 8, b: 5, c: 3 };
-  var START = { a: 8, b: 0, c: 0 };
-  var CORNER = {
-    a: { x: 200, y: 36.7 },
-    b: { x: 352, y: 300 },
-    c: { x: 48, y: 300 }
+  var core = typeof globalThis !== "undefined" && globalThis.ThreeJugsCore
+    ? globalThis.ThreeJugsCore
+    : (typeof require === "function" ? require("./game-core.js") : null);
+  if (!core) {
+    throw new Error("ThreeJugsCore is missing; load game-core.js before game.js");
+  }
+
+  var CAP = core.CAP;
+  var START = core.START;
+  var CORNER = core.CORNER;
+  var clone = core.clone;
+  var pour = core.pour;
+  var isWin = core.isWin;
+  var solve = core.solve;
+  var toXY = core.toXY;
+  var resolveLang = core.resolveLang;
+  var normalizeLang = core.normalizeLang;
+
+  var api = {
+    CAP: CAP,
+    START: START,
+    pour: pour,
+    isWin: isWin,
+    toXY: toXY,
+    solve: solve,
+    resolveLang: resolveLang,
+    createSession: core.createSession
   };
-  function clone(state) {
-    return { a: state.a, b: state.b, c: state.c };
-  }
-
-  
-// Pour between jugs. Same jug or zero amount returns null (not a valid move).
-  function pour(state, from, to) {
-    if (from === to) return null;
-    var amount = Math.min(state[from], CAP[to] - state[to]);
-    if (amount <= 0) return null;
-    var next = clone(state);
-    next[from] -= amount;
-    next[to] += amount;
-    return next;
-  }
-
-  function isWin(state) {
-    return state.a === 4 && state.b === 4 && state.c === 0;
-  }
-
-  function solve(from) {
-    function key(item) {
-      return item.a + "," + item.b + "," + item.c;
-    }
-    var queue = [{ state: from, path: [] }];
-    var seen = {};
-    seen[key(from)] = true;
-    var keys = ["a", "b", "c"];
-    while (queue.length) {
-      var item = queue.shift();
-      if (isWin(item.state)) return item.path;
-      keys.forEach(function (fromJug) {
-        keys.forEach(function (toJug) {
-          var next = pour(item.state, fromJug, toJug);
-          if (!next || seen[key(next)]) return;
-          seen[key(next)] = true;
-          queue.push({
-            state: next,
-            path: item.path.concat([[fromJug, toJug]])
-          });
-        });
-      });
-    }
-    return null;
-  }
-
-  function toXY(state) {
-    return {
-      x: (state.a * CORNER.a.x + state.b * CORNER.b.x + state.c * CORNER.c.x) / 8,
-      y: (state.a * CORNER.a.y + state.b * CORNER.b.y + state.c * CORNER.c.y) / 8
-    };
-  }
-
-  var api = { CAP: CAP, START: START, pour: pour, isWin: isWin, toXY: toXY, solve: solve };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (typeof document === "undefined") return;
 
@@ -168,14 +135,13 @@
   function storedLang() {
     try {
       var value = window.localStorage.getItem("three-jugs-lang");
-      if (value === "en" || value === "ru") return value;
+      return normalizeLang(value);
     } catch (err) {
       return null;
     }
-    return null;
   }
 
-  var lang = queryLang() || storedLang() || "ru";
+  var lang = resolveLang(queryLang(), storedLang());
   var statusKey = "chooseFrom";
 
   function ui() {
@@ -212,8 +178,9 @@
   }
 
   function chooseLanguage(next) {
-    if (next !== "en" && next !== "ru") return;
-    lang = next;
+    var chosen = normalizeLang(next);
+    if (!chosen) return;
+    lang = chosen;
     try {
       window.localStorage.setItem("three-jugs-lang", lang);
     } catch (err) {}

@@ -1,0 +1,194 @@
+var test = require("node:test");
+var assert = require("node:assert/strict");
+var game = require("../game-core.js");
+
+test("initial capacities and start state", function () {
+  assert.equal(game.CAP.a, 8);
+  assert.equal(game.CAP.b, 5);
+  assert.equal(game.CAP.c, 3);
+  assert.deepEqual(game.START, { a: 8, b: 0, c: 0 });
+  assert.deepEqual(game.START, { a: game.CAP.a, b: 0, c: 0 });
+});
+
+test("valid and invalid pours", function () {
+  assert.equal(game.pour(game.START, "a", "a"), null);
+  assert.equal(game.pour(game.START, "b", "a"), null);
+  assert.deepEqual(game.pour(game.START, "a", "b"), { a: 3, b: 5, c: 0 });
+  assert.equal(game.pour({ a: 8, b: 5, c: 0 }, "a", "b"), null);
+  assert.deepEqual(game.pour({ a: 3, b: 5, c: 0 }, "b", "c"), { a: 3, b: 2, c: 3 });
+});
+
+test("pour preserves total liquid volume", function () {
+  var validPour = game.pour(game.START, "a", "b");
+  assert.equal(validPour.a + validPour.b + validPour.c, 8);
+
+  var path = game.solve(game.START);
+  var state = game.START;
+  path.forEach(function (move) {
+    state = game.pour(state, move[0], move[1]);
+    assert.equal(state.a + state.b + state.c, 8);
+  });
+});
+
+test("win detection", function () {
+  assert.equal(game.isWin({ a: 4, b: 4, c: 0 }), true);
+  assert.equal(game.isWin(game.START), false);
+  assert.equal(game.isWin({ a: 5, b: 3, c: 0 }), false);
+  assert.equal(game.isWin(null), false);
+});
+
+test("solve finds a valid path to the win state", function () {
+  var path = game.solve(game.START);
+  assert.ok(Array.isArray(path));
+  assert.ok(path.length > 0);
+
+  var state = game.START;
+  path.forEach(function (move) {
+    var next = game.pour(state, move[0], move[1]);
+    assert.ok(next, "solve returned an invalid pour");
+    state = next;
+  });
+  assert.equal(game.isWin(state), true);
+});
+
+test("solve returns empty path for an already won state", function () {
+  assert.deepEqual(game.solve({ a: 4, b: 4, c: 0 }), []);
+});
+
+test("pour rejects invalid parameters", function () {
+  assert.equal(game.pour(null, "a", "b"), null);
+  assert.equal(game.pour(game.START, "x", "b"), null);
+  assert.equal(game.pour(game.START, "a", "z"), null);
+  assert.equal(game.pour({ a: "8", b: 0, c: 0 }, "a", "b"), null);
+  assert.equal(game.pour(game.START, undefined, "b"), null);
+});
+
+test("toXY maps start and goal to finite coordinates", function () {
+  var startPoint = game.toXY(game.START);
+  var goalPoint = game.toXY({ a: 4, b: 4, c: 0 });
+  assert.equal(typeof startPoint.x, "number");
+  assert.equal(typeof startPoint.y, "number");
+  assert.ok(Number.isFinite(startPoint.x));
+  assert.ok(Number.isFinite(goalPoint.y));
+  assert.deepEqual(startPoint, game.CORNER.a);
+});
+
+test("clone returns an independent copy", function () {
+  var original = { a: 1, b: 2, c: 5 };
+  var copy = game.clone(original);
+  assert.deepEqual(copy, original);
+  copy.a = 9;
+  assert.equal(original.a, 1);
+});
+
+test("resolveLang prefers query, then stored, then Russian default", function () {
+  assert.equal(game.resolveLang("en", "ru"), "en");
+  assert.equal(game.resolveLang("ru", "en"), "ru");
+  assert.equal(game.resolveLang(null, "en"), "en");
+  assert.equal(game.resolveLang("de", "ru"), "ru");
+  assert.equal(game.resolveLang(null, null), "ru");
+  assert.equal(game.resolveLang("fr", "es"), "ru");
+});
+
+test("normalizeLang accepts only en and ru", function () {
+  assert.equal(game.normalizeLang("en"), "en");
+  assert.equal(game.normalizeLang("ru"), "ru");
+  assert.equal(game.normalizeLang("de"), null);
+  assert.equal(game.normalizeLang(null), null);
+});
+
+test("session applies valid moves and rejects invalid ones", function () {
+  var session = game.createSession();
+  assert.deepEqual(session.getState(), game.START);
+  assert.equal(session.moveCount(), 0);
+
+  var bad = session.tryPour("a", "a");
+  assert.equal(bad.ok, false);
+  assert.equal(bad.reason, "invalid");
+  assert.equal(session.moveCount(), 0);
+
+  var good = session.tryPour("a", "b");
+  assert.equal(good.ok, true);
+  assert.deepEqual(good.state, { a: 3, b: 5, c: 0 });
+  assert.equal(session.moveCount(), 1);
+  assert.deepEqual(session.getState(), { a: 3, b: 5, c: 0 });
+});
+
+test("session selectJug handles source toggle and pour", function () {
+  var session = game.createSession();
+  assert.equal(session.selectJug("a").source, "a");
+  assert.equal(session.selectJug("a").source, null);
+
+  session.selectJug("a");
+  var poured = session.selectJug("b");
+  assert.equal(poured.ok, true);
+  assert.equal(poured.poured, true);
+  assert.deepEqual(session.getState(), { a: 3, b: 5, c: 0 });
+  assert.deepEqual(session.getHistory(), [{ a: 8, b: 0, c: 0 }]);
+
+  session.setSource("a");
+  var invalid = session.selectJug("b");
+  assert.equal(invalid.ok, false);
+  assert.equal(invalid.reason, "invalid");
+
+  assert.equal(session.selectJug("x").ok, false);
+  assert.equal(session.setSource("z"), "a");
+  assert.equal(session.setSource(null), null);
+});
+
+test("session undo and reset restore state", function () {
+  var session = game.createSession();
+  session.tryPour("a", "b");
+  session.tryPour("b", "c");
+  assert.equal(session.moveCount(), 2);
+
+  var undone = session.undo();
+  assert.equal(undone.ok, true);
+  assert.deepEqual(undone.state, { a: 3, b: 5, c: 0 });
+  assert.equal(session.moveCount(), 1);
+
+  var reset = session.reset();
+  assert.deepEqual(reset.state, game.START);
+  assert.equal(session.moveCount(), 0);
+  assert.equal(session.getSource(), null);
+  assert.equal(session.undo().ok, false);
+});
+
+test("session language switching", function () {
+  var session = game.createSession();
+  assert.equal(session.getLang(), "ru");
+  assert.equal(session.setLang("en"), "en");
+  assert.equal(session.getLang(), "en");
+  assert.equal(session.setLang("de"), "en");
+  assert.equal(session.setLang("ru"), "ru");
+});
+
+test("session blocks moves after win and reports completion", function () {
+  var session = game.createSession({ a: 4, b: 4, c: 0 });
+  assert.equal(session.isWon(), true);
+
+  var blocked = session.tryPour("a", "c");
+  assert.equal(blocked.ok, false);
+  assert.equal(blocked.reason, "won");
+  assert.equal(session.moveCount(), 0);
+
+  var selectBlocked = session.selectJug("a");
+  assert.equal(selectBlocked.ok, false);
+  assert.equal(selectBlocked.reason, "won");
+});
+
+test("session can reach win through solve path", function () {
+  var session = game.createSession();
+  var path = game.solve(session.getState());
+  path.forEach(function (move) {
+    var result = session.tryPour(move[0], move[1]);
+    assert.equal(result.ok, true);
+  });
+  assert.equal(session.isWon(), true);
+  assert.ok(session.moveCount() > 0);
+  assert.equal(session.tryPour("a", "b").reason, "won");
+});
+
+test("solve returns null when no solution exists from a broken state", function () {
+  assert.equal(game.solve({ a: 7, b: 0, c: 0 }), null);
+});

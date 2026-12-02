@@ -9,3 +9,6 @@ __pycache__/
 .Python
 .env
 .env.*
+node_modules/
+coverage/
+.nyc_output/
