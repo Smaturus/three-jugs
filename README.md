@@ -3,9 +3,9 @@
 [![Tests](https://github.com/Smaturus/three-jugs/workflows/Tests/badge.svg)](https://github.com/Smaturus/three-jugs/actions/workflows/test.yml)
 ![Three Decanters gameplay preview](assets/preview.jpg)
 
-**English.** Interactive puzzle (8, 5, 3 liters; start `(8, 0, 0)`, goal `(4, 4, 0)`), mapped to billiard trajectories in barycentric coordinates via M.C.K. Tweedie (1939) and Coxeter/Greitzer *Geometry Revisited* (1967). Features undo, auto-mode (3s), and RU | EN / `?lang=en` language switch.
+**English.** Interactive puzzle (8, 5, 3 liters; start `(8, 0, 0)`, goal `(4, 4, 0)`) with live state visualization in barycentric coordinates (cf. M.C.K. Tweedie, 1939; Coxeter/Greitzer *Geometry Revisited*, 1967). Features undo, auto-mode (3s), and RU | EN / `?lang=en` language switch.
 
-**Русский.** Интерактивная головоломка (графины 8, 5 и 3 л; старт `(8, 0, 0)`, цель `(4, 4, 0)`), связанная с траекториями бильярда в барицентрических координатах (М. Твиди, 1939; Коксетера и Грейтцера, 1967). Есть отмена хода, авто-режим и переключение RU | EN / `?lang=en`.
+**Русский.** Интерактивная головоломка (графины 8, 5 и 3 л; старт `(8, 0, 0)`, цель `(4, 4, 0)`) с визуализацией состояний в барицентрических координатах (ср. М. Твиди, 1939; Коксетер и Грейтцер *Geometry Revisited*, 1967). Есть отмена хода, авто-режим и переключение RU | EN / `?lang=en`.
 
 ## Run / Запуск
 
