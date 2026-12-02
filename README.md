@@ -1,6 +1,6 @@
 # Три графина / Three Decanters
 
-[![Tests](https://github.com/Smaturus/three-jugs/actions/workflows/test.yml/badge.svg)](https://github.com/Smaturus/three-jugs/actions/workflows/test.yml)
+[![Tests](https://github.com/Smaturus/three-jugs/workflows/Tests/badge.svg)](https://github.com/Smaturus/three-jugs/actions/workflows/test.yml)
 
 Интерактивная головоломка: графины на 8, 5 и 3 литра. Старт `(8, 0, 0)`, цель `(4, 4, 0)`. Переливание только между графинами; доливать и выливать нельзя.
 
