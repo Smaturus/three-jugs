@@ -1,0 +1,45 @@
+{
+  "8": {
+    "size_px": [
+      534,
+      720
+    ],
+    "files": [
+      "jug8_0.png",
+      "jug8_1.png",
+      "jug8_2.png",
+      "jug8_3.png",
+      "jug8_4.png",
+      "jug8_5.png",
+      "jug8_6.png",
+      "jug8_7.png",
+      "jug8_8.png"
+    ]
+  },
+  "5": {
+    "size_px": [
+      455,
+      610
+    ],
+    "files": [
+      "jug5_0.png",
+      "jug5_1.png",
+      "jug5_2.png",
+      "jug5_3.png",
+      "jug5_4.png",
+      "jug5_5.png"
+    ]
+  },
+  "3": {
+    "size_px": [
+      386,
+      515
+    ],
+    "files": [
+      "jug3_0.png",
+      "jug3_1.png",
+      "jug3_2.png",
+      "jug3_3.png"
+    ]
+  }
+}

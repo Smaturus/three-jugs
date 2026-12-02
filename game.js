@@ -1,0 +1,517 @@
+/* Три графина: закрытая система a + b + c = 8 и те же ходы на треугольнике. */
+(function () {
+  var CAP = { a: 8, b: 5, c: 3 };
+  var START = { a: 8, b: 0, c: 0 };
+  var CORNER = {
+    a: { x: 200, y: 36.7 },
+    b: { x: 352, y: 300 },
+    c: { x: 48, y: 300 }
+  };
+  function clone(state) {
+    return { a: state.a, b: state.b, c: state.c };
+  }
+
+  
+// Pour between jugs. Same jug or zero amount returns null (not a valid move).
+  function pour(state, from, to) {
+    if (from === to) return null;
+    var amount = Math.min(state[from], CAP[to] - state[to]);
+    if (amount <= 0) return null;
+    var next = clone(state);
+    next[from] -= amount;
+    next[to] += amount;
+    return next;
+  }
+
+  function isWin(state) {
+    return state.a === 4 && state.b === 4 && state.c === 0;
+  }
+
+  function solve(from) {
+    function key(item) {
+      return item.a + "," + item.b + "," + item.c;
+    }
+    var queue = [{ state: from, path: [] }];
+    var seen = {};
+    seen[key(from)] = true;
+    var keys = ["a", "b", "c"];
+    while (queue.length) {
+      var item = queue.shift();
+      if (isWin(item.state)) return item.path;
+      keys.forEach(function (fromJug) {
+        keys.forEach(function (toJug) {
+          var next = pour(item.state, fromJug, toJug);
+          if (!next || seen[key(next)]) return;
+          seen[key(next)] = true;
+          queue.push({
+            state: next,
+            path: item.path.concat([[fromJug, toJug]])
+          });
+        });
+      });
+    }
+    return null;
+  }
+
+  function toXY(state) {
+    return {
+      x: (state.a * CORNER.a.x + state.b * CORNER.b.x + state.c * CORNER.c.x) / 8,
+      y: (state.a * CORNER.a.y + state.b * CORNER.b.y + state.c * CORNER.c.y) / 8
+    };
+  }
+
+  var api = { CAP: CAP, START: START, pour: pour, isWin: isWin, toXY: toXY, solve: solve };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  if (typeof document === "undefined") return;
+
+  var state = clone(START);
+  var history = [];
+  var source = null;
+  var busy = false;
+  var autoOn = false;
+  var autoTimer = null;
+  var AUTO_DELAY = 3000;
+  var shown = clone(START);
+  var jugImages = {
+    a: document.getElementById("jug-image-a"),
+    b: document.getElementById("jug-image-b"),
+    c: document.getElementById("jug-image-c")
+  };
+  var preloadedJugImages = [];
+
+  var status = document.getElementById("status");
+  var moves = document.getElementById("moves");
+  var undo = document.getElementById("undo");
+  var autoButton = document.getElementById("auto");
+  var win = document.getElementById("win");
+  var winMoves = document.getElementById("win-moves");
+  var token = document.getElementById("token");
+  var moveLine = document.getElementById("move");
+  var buttons = {
+    a: document.querySelector('[data-jug="a"]'),
+    b: document.querySelector('[data-jug="b"]'),
+    c: document.querySelector('[data-jug="c"]')
+  };
+  var jugArea = document.querySelector(".jugs");
+  var coasterRow = document.getElementById("coaster-row");
+  // The 8 L jug's glass foot ends at y=672 in the 720px artwork.
+  var JUG_BASE_BOTTOM_RATIO = 672 / 720;
+
+  /* Visible copy only. Russian is the default; ?lang= wins over the saved choice. */
+  var TEXT = {
+    ru: {
+      title: "Три графина",
+      rule: "В большом графине 8 литров жидкости. Перелейте её так, чтобы в двух больших графинах оказалось по 4 литра. Переливайте до опустошения одного графина или заполнения другого. Доливать и выливать жидкость нельзя.",
+      ariaJugs: "Графины",
+      ariaCoasters: "Объём и вместимость графинов",
+      ariaBoard: "Треугольные координаты",
+      svgTitle: "Состояние на треугольнике",
+      chooseFrom: "Выберите графин, из которого перелить.",
+      chooseTo: "Теперь выберите, куда перелить.",
+      invalid: "Так перелить нельзя.",
+      autoWait: "Авто. Следующий ход через 3 секунды.",
+      autoNone: "Отсюда автоматом не дойти.",
+      auto: "Авто",
+      stop: "Стоп",
+      winStatus: "В большом графине и в среднем графине — по 4 литра.",
+      winTitle: "Получилось: 4 и 4 литра",
+      undo: "Отменить ход",
+      reset: "Новая партия",
+      again: "Ещё раз",
+      moves: "Ходов:",
+      capA: " / 8 л",
+      capB: " / 5 л",
+      capC: " / 3 л",
+      langLabel: "Язык",
+      names: { a: "8 л", b: "5 л", c: "3 л" },
+      alt: function (cap, amount) {
+        return "Графин " + cap + " л, " + amount + " л";
+      }
+    },
+    en: {
+      title: "Three Decanters",
+      rule: "The largest decanter contains 8 liters of liquid. Divide it equally between the two largest decanters. Pour until the source is empty or the destination is full. Do not add or discard any liquid.",
+      ariaJugs: "Decanters",
+      ariaCoasters: "Decanter volume and capacity",
+      ariaBoard: "Triangle coordinates",
+      svgTitle: "State on the triangle",
+      chooseFrom: "Choose a decanter to pour from.",
+      chooseTo: "Choose a decanter to pour into.",
+      invalid: "This move is not possible.",
+      autoWait: "Auto mode. Next move in 3 seconds.",
+      autoNone: "No solution from the current state.",
+      auto: "Auto",
+      stop: "Stop",
+      winStatus: "Both the 8-liter and 5-liter decanters now hold 4 liters each.",
+      winTitle: "Solved: 4 L each!",
+      undo: "Undo",
+      reset: "New game",
+      again: "Play again",
+      moves: "Moves:",
+      capA: " / 8 L",
+      capB: " / 5 L",
+      capC: " / 3 L",
+      langLabel: "Language",
+      names: { a: "8 L", b: "5 L", c: "3 L" },
+      alt: function (cap, amount) {
+        var unit = amount === 1 ? "liter" : "liters";
+        return cap + "-liter decanter containing " + amount + " " + unit + " of liquid";
+      }
+    }
+  };
+
+  function queryLang() {
+    var match = /(?:\?|&)lang=(en|ru)(?:&|$)/.exec(window.location.search);
+    return match ? match[1] : null;
+  }
+
+  function storedLang() {
+    try {
+      var value = window.localStorage.getItem("three-jugs-lang");
+      if (value === "en" || value === "ru") return value;
+    } catch (err) {
+      return null;
+    }
+    return null;
+  }
+
+  var lang = queryLang() || storedLang() || "ru";
+  var statusKey = "chooseFrom";
+
+  function ui() {
+    return TEXT[lang];
+  }
+
+  function setStatus(key) {
+    statusKey = key;
+    status.textContent = ui()[key];
+  }
+
+  function renderLanguage() {
+    var pack = ui();
+    document.documentElement.lang = lang;
+    document.title = pack.title;
+    document.querySelectorAll("[data-i18n]").forEach(function (node) {
+      node.textContent = pack[node.getAttribute("data-i18n")];
+    });
+    document.querySelectorAll("[data-i18n-aria]").forEach(function (node) {
+      node.setAttribute("aria-label", pack[node.getAttribute("data-i18n-aria")]);
+    });
+    document.getElementById("lang-ru").setAttribute("aria-pressed", lang === "ru" ? "true" : "false");
+    document.getElementById("lang-en").setAttribute("aria-pressed", lang === "en" ? "true" : "false");
+    autoButton.textContent = autoOn ? pack.stop : pack.auto;
+    status.textContent = pack[statusKey];
+    var corners = document.querySelectorAll("#triangle text.corner");
+    ["a", "b", "c"].forEach(function (key, index) {
+      if (corners[index]) corners[index].textContent = pack.names[key];
+    });
+    ["a", "b", "c"].forEach(function (key) {
+      var amount = Number(document.getElementById("amount-" + key).textContent);
+      jugImages[key].alt = pack.alt(CAP[key], amount);
+    });
+  }
+
+  function chooseLanguage(next) {
+    if (next !== "en" && next !== "ru") return;
+    lang = next;
+    try {
+      window.localStorage.setItem("three-jugs-lang", lang);
+    } catch (err) {}
+    var params = new URLSearchParams(window.location.search);
+    params.set("lang", lang);
+    try {
+      window.history.replaceState(null, "", window.location.pathname + "?" + params.toString() + window.location.hash);
+    } catch (err) {}
+    renderLanguage();
+    // Rule text height changes with language; wait for reflow then pin coasters to jug bases.
+    scheduleCoasterLayout();
+  }
+
+  function positionCoasters() {
+    var imageRect = jugImages.a.getBoundingClientRect();
+    if (!imageRect.height) return;
+    var areaRect = jugArea.getBoundingClientRect();
+    var jugBase = imageRect.top + imageRect.height * JUG_BASE_BOTTOM_RATIO;
+    coasterRow.style.top = (jugBase + 12 - areaRect.top) + "px";
+  }
+
+  function scheduleCoasterLayout() {
+    positionCoasters();
+    window.requestAnimationFrame(function () {
+      positionCoasters();
+    });
+  }
+
+  function jugImagePath(key, amount) {
+    return "assets/english-club/jug" + CAP[key] + "_" + amount + ".png";
+  }
+
+  function preloadJugImages() {
+    ["a", "b", "c"].forEach(function (key) {
+      for (var amount = 0; amount <= CAP[key]; amount += 1) {
+        var image = new Image();
+        image.src = jugImagePath(key, amount);
+        preloadedJugImages.push(image);
+      }
+    });
+  }
+
+  function drawGrid() {
+    var grid = document.getElementById("grid");
+    var fragment = document.createDocumentFragment();
+    ["a", "b", "c"].forEach(function (key) {
+      var other = ["a", "b", "c"].filter(function (item) { return item !== key; });
+      for (var liter = 0; liter <= 8; liter += 1) {
+        var from = { a: 0, b: 0, c: 0 };
+        var to = { a: 0, b: 0, c: 0 };
+        from[key] = liter;
+        from[other[0]] = 8 - liter;
+        to[key] = liter;
+        to[other[1]] = 8 - liter;
+        var p1 = toXY(from);
+        var p2 = toXY(to);
+        var line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        line.setAttribute("x1", p1.x);
+        line.setAttribute("y1", p1.y);
+        line.setAttribute("x2", p2.x);
+        line.setAttribute("y2", p2.y);
+        fragment.appendChild(line);
+      }
+    });
+    grid.appendChild(fragment);
+  }
+
+  function drawRegion() {
+    var polygon = document.getElementById("region");
+    var points = [
+      { a: 8, b: 0, c: 0 },
+      { a: 3, b: 5, c: 0 },
+      { a: 0, b: 5, c: 3 },
+      { a: 5, b: 0, c: 3 }
+    ].map(toXY).map(function (point) { return point.x + "," + point.y; });
+    polygon.setAttribute("points", points.join(" "));
+    var goal = document.getElementById("goal");
+    var goalPoint = toXY({ a: 4, b: 4, c: 0 });
+    goal.setAttribute("cx", goalPoint.x);
+    goal.setAttribute("cy", goalPoint.y);
+    var board = document.getElementById("triangle");
+    Object.keys(CORNER).forEach(function (key) {
+      var label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      label.setAttribute("class", "corner");
+      label.setAttribute("x", CORNER[key].x);
+      label.setAttribute("y", key === "a" ? CORNER[key].y - 10 : CORNER[key].y + 18);
+      label.setAttribute("text-anchor", "middle");
+      label.textContent = ui().names[key];
+      board.appendChild(label);
+    });
+  }
+
+  function paintAmounts(current) {
+    ["a", "b", "c"].forEach(function (key) {
+      var amount = Math.round(current[key]);
+      document.getElementById("amount-" + key).textContent = String(amount);
+      var imagePath = jugImagePath(key, amount);
+      if (jugImages[key].getAttribute("src") !== imagePath) {
+        jugImages[key].src = imagePath;
+      }
+      jugImages[key].alt = ui().alt(CAP[key], amount);
+    });
+    var point = toXY(current);
+    token.setAttribute("cx", point.x);
+    token.setAttribute("cy", point.y);
+  }
+
+  function setSource(next) {
+    source = next;
+    Object.keys(buttons).forEach(function (key) {
+      buttons[key].classList.toggle("is-source", key === source);
+    });
+    if (autoOn) return;
+    setStatus(source ? "chooseTo" : "chooseFrom");
+  }
+
+  function stopAuto() {
+    autoOn = false;
+    if (autoTimer) clearTimeout(autoTimer);
+    autoTimer = null;
+    autoButton.textContent = ui().auto;
+  }
+
+  function runAuto(path, index) {
+    if (!autoOn) return;
+    if (index >= path.length || isWin(state)) {
+      stopAuto();
+      return;
+    }
+    setStatus("autoWait");
+    autoTimer = setTimeout(function () {
+      autoTimer = null;
+      if (!autoOn || busy) return;
+      var step = path[index];
+      var next = pour(state, step[0], step[1]);
+      if (!next) {
+        stopAuto();
+        return;
+      }
+      apply(next);
+      function waitDone() {
+        if (!autoOn) return;
+        if (busy) {
+          requestAnimationFrame(waitDone);
+          return;
+        }
+        runAuto(path, index + 1);
+      }
+      waitDone();
+    }, AUTO_DELAY);
+  }
+
+  function showWin(show) {
+    win.hidden = !show;
+    if (show) winMoves.textContent = String(history.length);
+  }
+
+  function finishFrame(current) {
+    shown = clone(current);
+    paintAmounts(shown);
+    moves.textContent = String(history.length);
+    undo.disabled = history.length === 0;
+    busy = false;
+    if (isWin(state)) {
+      setSource(null);
+      setStatus("winStatus");
+      showWin(true);
+    }
+  }
+
+  function hideMove() {
+    moveLine.setAttribute("visibility", "hidden");
+  }
+
+  function showMove(from, to) {
+    var startPoint = toXY(from);
+    var endPoint = toXY(to);
+    moveLine.setAttribute("x1", startPoint.x);
+    moveLine.setAttribute("y1", startPoint.y);
+    moveLine.setAttribute("x2", endPoint.x);
+    moveLine.setAttribute("y2", endPoint.y);
+    moveLine.setAttribute("visibility", "visible");
+  }
+
+  function animate(from, to) {
+    busy = true;
+    var began = performance.now();
+    showMove(from, to);
+    function frame(now) {
+      var t = Math.min(1, (now - began) / 360);
+      var current = {
+        a: from.a + (to.a - from.a) * t,
+        b: from.b + (to.b - from.b) * t,
+        c: from.c + (to.c - from.c) * t
+      };
+      paintAmounts(current);
+      if (t < 1) requestAnimationFrame(frame);
+      else {
+        if (history.length === 0) hideMove();
+        finishFrame(to);
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function apply(next) {
+    if (!next || busy) return;
+    var previous = clone(state);
+    history.push(previous);
+    state = next;
+    showWin(false);
+    setSource(null);
+    animate(previous, state);
+  }
+
+  document.querySelector(".jugs").addEventListener("click", function (event) {
+    var button = event.target.closest("[data-jug]");
+    if (!button || busy || isWin(state)) return;
+    if (autoOn) stopAuto();
+    var key = button.getAttribute("data-jug");
+    if (!source) {
+      setSource(key);
+      return;
+    }
+    if (source === key) {
+      setSource(null);
+      return;
+    }
+    var next = pour(state, source, key);
+    if (!next) {
+      setSource(null);
+      setStatus("invalid");
+      return;
+    }
+    apply(next);
+  });
+
+  undo.addEventListener("click", function () {
+    if (!history.length || busy) return;
+    if (autoOn) stopAuto();
+    var previous = history.pop();
+    var from = clone(state);
+    state = previous;
+    showWin(false);
+    setSource(null);
+    animate(from, state);
+  });
+
+  function reset() {
+    if (busy) return;
+    stopAuto();
+    history = [];
+    state = clone(START);
+    showWin(false);
+    setSource(null);
+    hideMove();
+    finishFrame(state);
+    setStatus("chooseFrom");
+  }
+
+  autoButton.addEventListener("click", function () {
+    if (autoOn) {
+      stopAuto();
+      if (!isWin(state)) setStatus("chooseFrom");
+      return;
+    }
+    if (busy || isWin(state)) return;
+    var path = solve(state);
+    if (!path || !path.length) {
+      setStatus("autoNone");
+      return;
+    }
+    autoOn = true;
+    autoButton.textContent = ui().stop;
+    setSource(null);
+    runAuto(path, 0);
+  });
+
+  document.getElementById("reset").addEventListener("click", reset);
+  document.getElementById("again").addEventListener("click", reset);
+  document.getElementById("lang-ru").addEventListener("click", function () {
+    chooseLanguage("ru");
+  });
+  document.getElementById("lang-en").addEventListener("click", function () {
+    chooseLanguage("en");
+  });
+
+  preloadJugImages();
+  drawGrid();
+  drawRegion();
+  hideMove();
+  finishFrame(state);
+  renderLanguage();
+  scheduleCoasterLayout();
+  window.addEventListener("resize", scheduleCoasterLayout);
+  window.addEventListener("load", scheduleCoasterLayout);
+  ["a", "b", "c"].forEach(function (key) {
+    if (jugImages[key].complete) return;
+    jugImages[key].addEventListener("load", scheduleCoasterLayout);
+  });
+})();

@@ -1,0 +1,561 @@
+:root {
+  --gold: #ddc184;
+  --gold-dim: #a88d59;
+  --ink: #f3ead4;
+  --font-display: "Palatino Linotype", "Book Antiqua", Georgia, "Times New Roman", serif;
+  --font-body: Georgia, "Palatino Linotype", "Book Antiqua", "Times New Roman", serif;
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+  background: #04110e;
+}
+
+body {
+  width: 100%;
+  height: 100dvh;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  color: var(--ink);
+  background: #04110e url("assets/english-club/background.jpg") center / cover no-repeat fixed;
+  font: 16px/1.45 var(--font-body);
+  overflow: hidden;
+}
+
+main {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 18px 4.5vw 10px;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+header {
+  position: relative;
+  top: 20px;
+  z-index: 1;
+  flex: 0 0 auto;
+  padding: 0 72px;
+}
+
+h1 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin: 0;
+  color: var(--gold);
+  font-size: clamp(32px, 5.8vh, 56px);
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0.055em;
+  text-shadow: 0 1px 12px rgba(221, 193, 132, 0.16);
+}
+
+h1::before,
+h1::after {
+  content: "";
+  width: 56px;
+  height: 1px;
+  background: var(--gold-dim);
+}
+
+.rule {
+  max-width: 832px;
+  margin: 6px auto 0;
+  text-align: center;
+  color: var(--ink);
+  line-height: 1.45;
+  font-size: clamp(14px, 2.1vh, 18px);
+  text-wrap: balance;
+  /* Keep RU/EN header height alike so jugs, coasters, and triangle stay put. */
+  min-height: calc(1.45em * 3);
+}
+
+.lang {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  gap: 4px;
+}
+
+.lang button {
+  min-width: 36px;
+  min-height: 28px;
+  padding: 2px 8px;
+  border: 1px solid rgba(221, 193, 132, 0.72);
+  border-radius: 999px;
+  background: rgba(3, 14, 11, 0.35);
+  color: var(--ink);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+  cursor: pointer;
+}
+
+.lang button[aria-pressed="true"] {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: rgba(221, 193, 132, 0.12);
+}
+
+.lang button:hover {
+  border-color: var(--gold);
+  color: #fff1ca;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+  grid-template-rows: 1fr;
+  column-gap: 18px;
+  align-items: stretch;
+  margin-top: 10px;
+  margin-bottom: 62px;
+  padding: 4px 8px 0;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.jugs {
+  position: relative;
+  z-index: 1;
+  grid-column: 1;
+  grid-row: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  min-width: 0;
+  padding: 0;
+}
+
+.jug {
+  position: relative;
+  top: 55px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  min-width: 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 18px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+
+.jug[data-jug="a"] { transform: translateX(5vw); }
+.jug[data-jug="b"] { transform: translateX(3vw); }
+.jug[data-jug="c"] { transform: translateX(1vw); }
+
+.vessel {
+  position: relative;
+  display: block;
+  flex: 0 0 auto;
+  margin: 0 auto;
+  transform: scale(1.3);
+  transform-origin: center bottom;
+  pointer-events: none;
+}
+
+.vessel::after {
+  position: absolute;
+  right: 12%;
+  bottom: var(--base-inset);
+  left: 12%;
+  z-index: 0;
+  height: 5%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.58), transparent 72%);
+  content: "";
+  pointer-events: none;
+}
+
+.vessel img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+
+.vessel-a {
+  --base-inset: 6.53%;
+  width: min(100%, 28vh, 267px);
+  transform: translateY(6.3%) scale(1.3);
+}
+.vessel-b {
+  --base-inset: 6.72%;
+  width: min(100%, 23.86vh, 227.5px);
+  transform: translateY(6.2%) scale(1.3);
+}
+.vessel-c {
+  --base-inset: 2.33%;
+  width: min(100%, 20.24vh, 193px);
+}
+
+.coaster-row {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  transform: translateY(12px);
+  pointer-events: none;
+}
+
+.coaster {
+  position: relative;
+  justify-self: center;
+  width: min(190px, 16vw);
+  height: min(74px, 9.5vh);
+}
+
+.coaster:nth-child(1) { transform: translateX(5vw); }
+.coaster:nth-child(2) { transform: translateX(3vw); }
+.coaster:nth-child(3) { transform: translateX(1vw); }
+
+.coaster img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.coaster-readout {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  margin: 0;
+  color: var(--gold);
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: clamp(22px, 2.4vw, 31px);
+  font-variant-numeric: lining-nums tabular-nums;
+  font-feature-settings: "lnum" 1, "tnum" 1;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.jug-amount { font-size: 1em; }
+.jug-capacity { font-size: 0.82em; }
+
+.jug-base-space {
+  flex: 0 0 auto;
+  height: calc(26.1px + clamp(52.2px, 6.96vh, 63.8px) + 16px);
+}
+
+.jug.is-source .vessel {
+  outline: 1px solid rgba(239, 204, 132, 0.78);
+  outline-offset: 8px;
+  border-radius: 14px;
+  box-shadow: 0 0 14px 2px rgba(221, 174, 82, 0.25);
+}
+
+.jug:focus-visible {
+  outline: 1px solid var(--gold);
+  outline-offset: 5px;
+}
+
+.board {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+  justify-self: center;
+  width: min(100%, clamp(440px, 30vw, 520px));
+}
+
+.board svg { width: 100%; height: auto; display: block; }
+#grid line { stroke: rgba(235, 205, 143, 0.58); stroke-width: 1.15; }
+#region { fill: rgba(41, 126, 103, 0.58); stroke: #e4c785; stroke-width: 2.5; }
+#move { stroke: #e6a14c; stroke-width: 3; stroke-linecap: round; }
+#goal {
+  fill: #f0b34e;
+  stroke: #ffebbf;
+  stroke-width: 1.7;
+  filter: drop-shadow(0 0 4px rgba(246, 187, 83, 0.72));
+}
+#token {
+  fill: #ffe0a0;
+  stroke: #4a3516;
+  stroke-width: 2;
+  filter: drop-shadow(0 0 4px rgba(255, 214, 137, 0.72));
+}
+.corner { font: 18px var(--font-display); fill: var(--ink); }
+
+.footer {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex: 0 0 90px;
+  min-width: 0;
+}
+
+#status {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  text-align: left;
+  font-size: 20px;
+  color: var(--ink);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 10px rgba(0, 0, 0, 0.8);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  flex: 0 0 auto;
+}
+
+.meta { margin: 0; font-size: 14px; white-space: nowrap; }
+#moves { color: var(--gold); font-variant-numeric: lining-nums tabular-nums; }
+.actions { display: flex; gap: 10px; }
+button { font: inherit; color: var(--gold); }
+
+.actions button, .win button {
+  min-height: 44px;
+  padding: 8px 22px;
+  border: 1px solid rgba(221, 193, 132, 0.72);
+  border-radius: 999px;
+  background: rgba(3, 14, 11, 0.16);
+  color: var(--ink);
+  font-size: 19px;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: color 140ms ease, border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+}
+
+.actions button:hover:not(:disabled), .win button:hover {
+  border-color: var(--gold);
+  background: rgba(221, 193, 132, 0.1);
+  color: #fff1ca;
+  box-shadow: 0 0 12px rgba(221, 193, 132, 0.12);
+}
+
+.actions #reset, .win button {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+button:focus-visible {
+  outline: 2px solid rgba(239, 204, 132, 0.9);
+  outline-offset: 3px;
+}
+
+button:disabled {
+  border-color: rgba(168, 141, 89, 0.5);
+  color: rgba(243, 234, 212, 0.55);
+  cursor: default;
+}
+
+.win {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.win[hidden] { display: none; }
+
+.win-card {
+  width: min(420px, calc(100% - 32px));
+  padding: 24px;
+  border: 1px solid var(--gold);
+  border-radius: 22px;
+  background: rgba(8, 24, 20, 0.96);
+  text-align: center;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.5);
+}
+
+.win-card h2 {
+  margin: 0 0 8px;
+  color: var(--gold);
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 400;
+}
+.win-card p { margin: 0 0 16px; }
+
+@media (max-width: 800px) {
+  body {
+    height: auto;
+    min-height: 100dvh;
+    background-position: center center;
+    background-size: auto 100dvh;
+    background-attachment: fixed;
+    overflow: auto;
+  }
+  main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "header"
+      "board"
+      "hint"
+      "jugs"
+      "controls";
+    align-content: start;
+    row-gap: 6px;
+    height: auto;
+    min-height: 100dvh;
+    padding: 10px 12px 12px;
+    overflow: visible;
+  }
+  header {
+    grid-area: header;
+    top: 0;
+    padding: 0 12px;
+  }
+  .lang {
+    position: static;
+    justify-content: flex-end;
+    margin: 0 0 4px;
+  }
+  .rule {
+    max-width: 100%;
+    margin-top: 4px;
+    font-size: clamp(12px, 1.68vh, 14.4px);
+    line-height: 1.35;
+  }
+  h1 { font-size: 30px; }
+  h1::before, h1::after { width: 28px; }
+  .layout {
+    display: contents;
+    margin: 0;
+    padding: 0;
+    flex: none;
+  }
+  .jugs {
+    grid-area: jugs;
+    min-height: min(32vh, 300px);
+    margin-bottom: 24px;
+  }
+  .coaster-row { transform: none; }
+  .jug[data-jug], .coaster:nth-child(n) { transform: none; }
+  .coaster { width: min(26vw, 150px); height: min(56px, 7vh); }
+  .vessel-a { width: min(29vw, 27vh, 220px); }
+  .vessel-b { width: min(24.72vw, 23vh, 187px); }
+  .vessel-c { width: min(20.96vw, 19.5vh, 159px); }
+  .board {
+    grid-area: board;
+    width: min(75vw, 315px);
+    max-width: 100%;
+    transform: none;
+    justify-self: center;
+  }
+  #status {
+    grid-area: hint;
+    flex: none;
+    margin: 0;
+    text-align: center;
+    font-size: clamp(15px, 2.2vh, 17px);
+    line-height: 1.25;
+  }
+  .footer {
+    display: contents;
+  }
+  .bar {
+    grid-area: controls;
+    width: 100%;
+    justify-content: center;
+    gap: 10px;
+  }
+  .actions { flex-wrap: wrap; justify-content: center; gap: 12px; }
+}
+
+@media (max-width: 600px) {
+  body {
+    background-position: center top;
+    background-size: auto 125dvh;
+    background-attachment: scroll;
+  }
+  main { row-gap: 3px; }
+  .lang {
+    background: rgba(3, 14, 11, 0.92);
+    border-radius: 999px;
+  }
+  .rule {
+    font-size: clamp(12.5px, 1.8vh, 14px);
+    line-height: 1.3;
+  }
+  .jugs {
+    min-height: min(29vh, 250px);
+    /* Coasters are absolute and hang below the jug box. Margin clears the
+       controls without lifting the vessels into the status line. */
+    margin-bottom: 40px;
+  }
+  .jug { top: 0; }
+  .jug-base-space { height: clamp(30px, 5vh, 42px); }
+  .board { width: min(70vw, 300px); }
+  .bar { gap: 8px; }
+  .actions { gap: 8px; }
+}
+
+@media (max-width: 420px) {
+  main { padding-right: 10px; padding-left: 10px; }
+  h1 { gap: 8px; font-size: 26px; }
+  h1::before, h1::after { width: 16px; }
+  .rule { font-size: clamp(12.5px, 1.8vh, 13px); }
+  .coaster { width: min(26vw, 110px); }
+  .meta { font-size: 13px; }
+  .bar { flex-wrap: wrap; gap: 6px; }
+  .actions { gap: 6px; }
+  .actions button {
+    min-height: 44px;
+    padding: 6px 9px;
+    font-size: 14px;
+  }
+}
+
+@media (min-width: 421px) and (max-width: 800px) {
+  main { padding-top: clamp(24px, 3.2vh, 40px); }
+  .vessel-a { width: min(27vw, 27vh, 210px); }
+}
+
+@media (min-width: 801px) and (max-height: 760px) {
+  header { top: 0; }
+}
+
+@media (min-width: 801px) and (max-height: 520px) {
+  body {
+    height: auto;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+  main {
+    height: auto;
+    min-height: max(100dvh, 520px);
+    overflow: visible;
+  }
+}

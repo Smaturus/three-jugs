@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Три графина</title>
+  <link rel="stylesheet" href="styles.css?v=34">
+</head>
+<body>
+  <main data-theme="english-club">
+    <header>
+      <div class="lang" role="group" data-i18n-aria="langLabel" aria-label="Язык">
+        <button type="button" id="lang-ru" lang="ru" aria-pressed="true">RU</button>
+        <button type="button" id="lang-en" lang="en" aria-pressed="false">EN</button>
+      </div>
+      <h1 data-i18n="title">Три графина</h1>
+      <p class="rule" data-i18n="rule">В большом графине 8 литров жидкости. Перелейте её так, чтобы в двух больших графинах оказалось по 4 литра. Переливайте до опустошения одного графина или заполнения другого. Доливать и выливать жидкость нельзя.</p>
+    </header>
+    <div class="layout">
+      <section class="jugs" data-i18n-aria="ariaJugs" aria-label="Графины">
+        <div class="coaster-row" id="coaster-row" role="group" data-i18n-aria="ariaCoasters" aria-label="Объём и вместимость графинов">
+          <div class="coaster">
+            <img src="assets/english-club/coaster_green_blank.png" alt="">
+            <p class="coaster-readout"><span class="jug-amount" id="amount-a">8</span><span class="jug-capacity" data-i18n="capA"> / 8 л</span></p>
+          </div>
+          <div class="coaster">
+            <img src="assets/english-club/coaster_green_blank.png" alt="">
+            <p class="coaster-readout"><span class="jug-amount" id="amount-b">0</span><span class="jug-capacity" data-i18n="capB"> / 5 л</span></p>
+          </div>
+          <div class="coaster">
+            <img src="assets/english-club/coaster_green_blank.png" alt="">
+            <p class="coaster-readout"><span class="jug-amount" id="amount-c">0</span><span class="jug-capacity" data-i18n="capC"> / 3 л</span></p>
+          </div>
+        </div>
+        <button type="button" class="jug" data-jug="a">
+          <span class="vessel vessel-a">
+            <img id="jug-image-a" src="assets/english-club/jug8_8.png" alt="Графин 8 л, 8 литров" width="534" height="720">
+          </span>
+          <span class="jug-base-space" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="jug" data-jug="b">
+          <span class="vessel vessel-b">
+            <img id="jug-image-b" src="assets/english-club/jug5_0.png" alt="Графин 5 л, 0 литров" width="455" height="610">
+          </span>
+          <span class="jug-base-space" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="jug" data-jug="c">
+          <span class="vessel vessel-c">
+            <img id="jug-image-c" src="assets/english-club/jug3_0.png" alt="Графин 3 л, 0 литров" width="386" height="515">
+          </span>
+          <span class="jug-base-space" aria-hidden="true"></span>
+        </button>
+      </section>
+      <section class="board" data-i18n-aria="ariaBoard" aria-label="Треугольные координаты">
+        <svg id="triangle" viewBox="0 8 400 332" role="img">
+          <title data-i18n="svgTitle">Состояние на треугольнике</title>
+          <g id="grid"></g>
+          <polygon id="region"></polygon>
+          <line id="move"></line>
+          <circle id="goal" r="8"></circle>
+          <circle id="token" r="7"></circle>
+        </svg>
+      </section>
+    </div>
+    <div class="footer">
+      <p id="status" role="status">Выберите графин, из которого перелить.</p>
+      <div class="bar">
+        <p class="meta"><span data-i18n="moves">Ходов:</span> <span id="moves">0</span></p>
+        <div class="actions">
+          <button type="button" id="undo" data-i18n="undo" disabled>Отменить ход</button>
+          <button type="button" id="auto">Авто</button>
+          <button type="button" id="reset" data-i18n="reset">Новая партия</button>
+        </div>
+      </div>
+    </div>
+  </main>
+  <div id="win" class="win" hidden>
+    <div class="win-card">
+      <h2 data-i18n="winTitle">Получилось: 4 и 4 литра</h2>
+      <p><span data-i18n="moves">Ходов:</span> <span id="win-moves">0</span></p>
+      <button type="button" id="again" data-i18n="again">Ещё раз</button>
+    </div>
+  </div>
+  <script src="game.js?v=23"></script>
+</body>
+</html>
