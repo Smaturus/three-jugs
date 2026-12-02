@@ -15,4 +15,6 @@ git status -sb
 
 Коммит и push только после явной команды пользователя. Не force-push в `main`/`master`. Секреты и `.env` не коммитить.
 
-Исходники: `index.html`, `styles.css`, `game.js`, `assets/`, `README.md`. Логику переливания и победы не меняй без задачи.
+Исходники: `index.html`, `styles.css`, `game.js`, `game-core.js`, `test/`, `package.json`, `assets/`, `README.md`.
+
+Переливание, победа, `solve`, сессия и кадр анимации живут в `game-core.js`; `game.js` — интерфейс, анимация, тексты, раскладка; правила хода в обработчиках клика не копировать.
