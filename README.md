@@ -2,8 +2,6 @@
 
 [![Tests](https://github.com/Smaturus/three-jugs/workflows/Tests/badge.svg)](https://github.com/Smaturus/three-jugs/actions/workflows/test.yml)
 
-![Three Decanters gameplay preview](assets/preview.jpg)
-
 Интерактивная головоломка: графины на 8, 5 и 3 литра. Старт `(8, 0, 0)`, цель `(4, 4, 0)`. Переливание только между графинами; доливать и выливать нельзя.
 
 Состояние показано и на графинах, и на треугольнике (барицентрические координаты). Есть отмена хода, новая партия и авто-режим с паузой 3 секунды.
