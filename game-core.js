@@ -65,6 +65,42 @@
     };
   }
 
+  // Кадр переливания: целые литры между двумя графинами, сумма как у начала.
+  function frameState(from, to, t) {
+    if (!from || !to) return null;
+    if (typeof from.a !== "number" || typeof from.b !== "number" || typeof from.c !== "number") return null;
+    if (typeof to.a !== "number" || typeof to.b !== "number" || typeof to.c !== "number") return null;
+    if (typeof t !== "number" || t !== t) return null;
+    if (t < 0) t = 0;
+    if (t > 1) t = 1;
+
+    var keys = ["a", "b", "c"];
+    var changed = [];
+    keys.forEach(function (key) {
+      if (from[key] !== to[key]) changed.push(key);
+    });
+    if (changed.length !== 2) return null;
+
+    var src = null;
+    var dst = null;
+    changed.forEach(function (key) {
+      if (to[key] < from[key]) src = key;
+      else dst = key;
+    });
+    if (src === null || dst === null || !(to[dst] > from[dst])) return null;
+    if (t === 0) return clone(from);
+    if (t === 1) return clone(to);
+
+    var volume = to[dst] - from[dst];
+    var moved = Math.round(volume * t);
+    if (moved < 0) moved = 0;
+    if (moved > volume) moved = volume;
+    var next = clone(from);
+    next[src] -= moved;
+    next[dst] += moved;
+    return next;
+  }
+
   function resolveLang(queryLang, storedLang) {
     if (queryLang === "en" || queryLang === "ru") return queryLang;
     if (storedLang === "en" || storedLang === "ru") return storedLang;
@@ -203,6 +239,7 @@
     isWin: isWin,
     solve: solve,
     toXY: toXY,
+    frameState: frameState,
     resolveLang: resolveLang,
     normalizeLang: normalizeLang,
     createSession: createSession

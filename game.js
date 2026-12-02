@@ -15,6 +15,7 @@
   var isWin = core.isWin;
   var solve = core.solve;
   var toXY = core.toXY;
+  var frameState = core.frameState;
   var resolveLang = core.resolveLang;
   var normalizeLang = core.normalizeLang;
 
@@ -273,9 +274,9 @@
     });
   }
 
-  function paintAmounts(current) {
+  function paintAmounts(displayed, pointState) {
     ["a", "b", "c"].forEach(function (key) {
-      var amount = Math.round(current[key]);
+      var amount = displayed[key];
       document.getElementById("amount-" + key).textContent = String(amount);
       var imagePath = jugImagePath(key, amount);
       if (jugImages[key].getAttribute("src") !== imagePath) {
@@ -283,7 +284,7 @@
       }
       jugImages[key].alt = ui().alt(CAP[key], amount);
     });
-    var point = toXY(current);
+    var point = toXY(pointState || displayed);
     token.setAttribute("cx", point.x);
     token.setAttribute("cy", point.y);
   }
@@ -371,12 +372,12 @@
     showMove(from, to);
     function frame(now) {
       var t = Math.min(1, (now - began) / 360);
-      var current = {
+      var pointState = {
         a: from.a + (to.a - from.a) * t,
         b: from.b + (to.b - from.b) * t,
         c: from.c + (to.c - from.c) * t
       };
-      paintAmounts(current);
+      paintAmounts(frameState(from, to, t), pointState);
       if (t < 1) requestAnimationFrame(frame);
       else {
         if (history.length === 0) hideMove();

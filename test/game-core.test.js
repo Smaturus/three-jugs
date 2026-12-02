@@ -192,3 +192,36 @@ test("session can reach win through solve path", function () {
 test("solve returns null when no solution exists from a broken state", function () {
   assert.equal(game.solve({ a: 7, b: 0, c: 0 }), null);
 });
+
+test("frameState shows whole liters that still sum to 8", function () {
+  var from = { a: 8, b: 0, c: 0 };
+  var to = { a: 3, b: 5, c: 0 };
+  assert.deepEqual(game.frameState(from, to, 0), { a: 8, b: 0, c: 0 });
+  assert.deepEqual(game.frameState(from, to, 0.1), { a: 7, b: 1, c: 0 });
+  assert.deepEqual(game.frameState(from, to, 0.5), { a: 5, b: 3, c: 0 });
+  assert.deepEqual(game.frameState(from, to, 1), { a: 3, b: 5, c: 0 });
+
+  var path = game.solve(game.START);
+  assert.equal(path.length, 7);
+
+  var state = game.START;
+  path.forEach(function (move) {
+    var next = game.pour(state, move[0], move[1]);
+    assert.ok(next);
+    var step;
+    for (step = 0; step <= 20; step++) {
+      var t = step / 20;
+      var frame = game.frameState(state, next, t);
+      assert.ok(frame);
+      assert.equal(frame.a + frame.b + frame.c, 8);
+      ["a", "b", "c"].forEach(function (key) {
+        assert.equal(Number.isInteger(frame[key]), true);
+        assert.ok(frame[key] >= 0);
+        assert.ok(frame[key] <= game.CAP[key]);
+      });
+      if (t === 0) assert.deepEqual(frame, state);
+      if (t === 1) assert.deepEqual(frame, next);
+    }
+    state = next;
+  });
+});
