@@ -25,12 +25,12 @@ Static page (HTML, CSS, JavaScript), no build or backend. / Статическа
 
 ## Tests / Тесты
 
-Core logic in `game-core.js` (≥80% coverage on capacities, pours, win/solve, session state, edge cases).
+Core logic in `game-core.js` (coverage gates: 100% lines, 88% branches, 100% functions — capacities, pours, win/solve, session state, edge cases).
 ```powershell
 npm test
 npm run test:coverage
 ```
-CI via [Actions](https://github.com/Smaturus/three-jugs/actions). / Логика в `game-core.js` (покрытие ≥80%). Командами выше и в CI.
+CI via [Actions](https://github.com/Smaturus/three-jugs/actions). / Логика в `game-core.js` (порог: 100% строк, 88% ветвей, 100% функций). Командами выше и в CI.
 
 ## License / Лицензия
 
