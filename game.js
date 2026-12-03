@@ -347,10 +347,12 @@
     token.setAttribute("cy", point.y);
   }
 
-  // Только подсветка. Текст статуса задают обработчики отдельно.
+  // Подсветка и aria-pressed. Текст статуса задают обработчики отдельно.
   function paintSource(key) {
     Object.keys(buttons).forEach(function (name) {
-      buttons[name].classList.toggle("is-source", name === key);
+      var pressed = name === key;
+      buttons[name].classList.toggle("is-source", pressed);
+      buttons[name].setAttribute("aria-pressed", pressed ? "true" : "false");
     });
   }
 
