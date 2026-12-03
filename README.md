@@ -3,7 +3,7 @@
 [![Tests](https://github.com/Smaturus/three-jugs/workflows/Tests/badge.svg)](https://github.com/Smaturus/three-jugs/actions/workflows/test.yml)
 ![Three Decanters gameplay preview](assets/preview.jpg)
 
-Demo / Демо: https://smaturus.github.io/three-jugs/ — English UI via `?lang=en` / английский интерфейс: `?lang=en`. The root without query is the default entry: Russian, but only until a language is saved / корень без query — вход по умолчанию: русский, но только пока язык ещё не сохраняли. Clicking RU or EN writes `?lang=ru` or `?lang=en` to the address, so the link matches the language on screen and does not depend on someone else's localStorage / клик RU или EN ставит в адрес `?lang=ru` или `?lang=en`, так ссылка совпадает с языком на экране и не зависит от чужого localStorage. The canonical page address remains the root without query / канонический адрес страницы по-прежнему корень без query.
+Demo: https://smaturus.github.io/three-jugs/
 
 Code (HTML, CSS, JavaScript) — MIT ([LICENSE](LICENSE)); graphics and interface design — all rights reserved ([LICENSE-ASSETS.md](LICENSE-ASSETS.md)). / Код (HTML, CSS, JavaScript) — MIT ([LICENSE](LICENSE)); графика и дизайн интерфейса — all rights reserved ([LICENSE-ASSETS.md](LICENSE-ASSETS.md)).
 
