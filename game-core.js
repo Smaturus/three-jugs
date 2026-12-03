@@ -124,7 +124,6 @@
   function createSession(initial) {
     var state = clone(initial || START);
     var history = [];
-    var lang = "ru";
     var source = null;
 
     function getState() {
@@ -151,17 +150,6 @@
       if (next !== null && next !== "a" && next !== "b" && next !== "c") return source;
       source = next;
       return source;
-    }
-
-    function getLang() {
-      return lang;
-    }
-
-    function setLang(next) {
-      var normalized = normalizeLang(next);
-      if (!normalized) return lang;
-      lang = normalized;
-      return lang;
     }
 
     function tryPour(from, to) {
@@ -226,8 +214,6 @@
       isWon: isWon,
       getSource: getSource,
       setSource: setSource,
-      getLang: getLang,
-      setLang: setLang,
       tryPour: tryPour,
       selectJug: selectJug,
       undo: undo,

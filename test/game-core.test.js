@@ -168,15 +168,6 @@ test("session undo and reset restore state", function () {
   assert.equal(session.undo().ok, false);
 });
 
-test("session language switching", function () {
-  var session = game.createSession();
-  assert.equal(session.getLang(), "ru");
-  assert.equal(session.setLang("en"), "en");
-  assert.equal(session.getLang(), "en");
-  assert.equal(session.setLang("de"), "en");
-  assert.equal(session.setLang("ru"), "ru");
-});
-
 test("session blocks moves after win and reports completion", function () {
   var session = game.createSession({ a: 4, b: 4, c: 0 });
   assert.equal(session.isWon(), true);
