@@ -3,6 +3,7 @@ var assert = require("node:assert/strict");
 var fs = require("node:fs");
 var path = require("node:path");
 var game = require("../game-core.js");
+var page = require("../game.js");
 
 test("initial capacities and start state", function () {
   assert.equal(game.CAP.a, 8);
@@ -350,16 +351,50 @@ test("reachable states from START and solve coverage", function () {
   });
 });
 
-test("jugImagePath points to existing PNG assets", function () {
+test("jugImagePath points to existing WebP files while PNG sources remain", function () {
   var checked = 0;
   ["a", "b", "c"].forEach(function (key) {
     var amount;
     for (amount = 0; amount <= game.CAP[key]; amount += 1) {
       var relative = game.jugImagePath(key, amount);
+      assert.equal(relative.slice(-5), ".webp", relative);
       var absolute = path.join(__dirname, "..", relative);
       assert.equal(fs.existsSync(absolute), true, relative);
+      var pngAbsolute = path.join(__dirname, "..", relative.replace(/\.webp$/, ".png"));
+      assert.equal(fs.existsSync(pngAbsolute), true, pngAbsolute);
       checked += 1;
     }
   });
   assert.equal(checked, 19);
+});
+
+test("urgent jug images from the start follow one pour and its frames", function () {
+  var paths = page.urgentJugImagePaths(game.START).slice().sort();
+  assert.deepEqual(paths, [
+    "assets/english-club/jug3_0.webp",
+    "assets/english-club/jug3_1.webp",
+    "assets/english-club/jug3_2.webp",
+    "assets/english-club/jug3_3.webp",
+    "assets/english-club/jug5_0.webp",
+    "assets/english-club/jug5_1.webp",
+    "assets/english-club/jug5_2.webp",
+    "assets/english-club/jug5_3.webp",
+    "assets/english-club/jug5_4.webp",
+    "assets/english-club/jug5_5.webp",
+    "assets/english-club/jug8_3.webp",
+    "assets/english-club/jug8_4.webp",
+    "assets/english-club/jug8_5.webp",
+    "assets/english-club/jug8_6.webp",
+    "assets/english-club/jug8_7.webp",
+    "assets/english-club/jug8_8.webp"
+  ]);
+  var state = game.START;
+  var sawColdJug = false;
+  game.solve(game.START).forEach(function (move) {
+    state = game.pour(state, move[0], move[1]);
+    if (page.urgentJugImagePaths(state).indexOf("assets/english-club/jug8_1.webp") !== -1) {
+      sawColdJug = true;
+    }
+  });
+  assert.equal(sawColdJug, true);
 });

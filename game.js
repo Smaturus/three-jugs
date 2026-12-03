@@ -20,6 +20,33 @@
   var normalizeLang = core.normalizeLang;
   var jugImagePath = core.jugImagePath;
 
+  // Срочные кадры: текущее состояние, один успешный pour и целые литры frameState.
+  function urgentJugImagePaths(current) {
+    var bucket = {};
+    function addState(item) {
+      if (!item) return;
+      ["a", "b", "c"].forEach(function (key) {
+        bucket[jugImagePath(key, item[key])] = true;
+      });
+    }
+    addState(current);
+    ["a", "b", "c"].forEach(function (fromKey) {
+      ["a", "b", "c"].forEach(function (toKey) {
+        var next = pour(current, fromKey, toKey);
+        if (!next) return;
+        var volume = 0;
+        ["a", "b", "c"].forEach(function (key) {
+          if (next[key] > current[key]) volume = next[key] - current[key];
+        });
+        var step;
+        for (step = 0; step <= volume; step += 1) {
+          addState(frameState(current, next, step / volume));
+        }
+      });
+    });
+    return Object.keys(bucket);
+  }
+
   var api = {
     CAP: CAP,
     START: START,
@@ -28,7 +55,8 @@
     toXY: toXY,
     solve: solve,
     resolveLang: resolveLang,
-    createSession: core.createSession
+    createSession: core.createSession,
+    urgentJugImagePaths: urgentJugImagePaths
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (typeof document === "undefined") return;
@@ -47,6 +75,8 @@
     c: document.getElementById("jug-image-c")
   };
   var preloadedJugImages = [];
+  var requestedJugUrls = {};
+  var idleJugPreloadScheduled = false;
 
   var status = document.getElementById("status");
   var moves = document.getElementById("moves");
@@ -211,14 +241,43 @@
     });
   }
 
-  function preloadJugImages() {
+  function rememberJugImage(url) {
+    if (requestedJugUrls[url]) return;
+    requestedJugUrls[url] = true;
+    var image = new Image();
+    image.src = url;
+    preloadedJugImages.push(image);
+  }
+
+  function everyJugImagePath() {
+    var paths = [];
     ["a", "b", "c"].forEach(function (key) {
-      for (var amount = 0; amount <= CAP[key]; amount += 1) {
-        var image = new Image();
-        image.src = jugImagePath(key, amount);
-        preloadedJugImages.push(image);
+      var amount;
+      for (amount = 0; amount <= CAP[key]; amount += 1) {
+        paths.push(jugImagePath(key, amount));
       }
     });
+    return paths;
+  }
+
+  function loadRemainingJugImages() {
+    idleJugPreloadScheduled = false;
+    everyJugImagePath().forEach(rememberJugImage);
+  }
+
+  // Срочный набор для устаканившегося состояния. Хвост — один idle callback, иначе один setTimeout.
+  function preloadJugImages(current) {
+    urgentJugImagePaths(current).forEach(rememberJugImage);
+    var pending = everyJugImagePath().some(function (url) {
+      return !requestedJugUrls[url];
+    });
+    if (!pending || idleJugPreloadScheduled) return;
+    idleJugPreloadScheduled = true;
+    if (typeof requestIdleCallback === "function") {
+      requestIdleCallback(loadRemainingJugImages);
+    } else {
+      setTimeout(loadRemainingJugImages, 0);
+    }
   }
 
   function drawGrid() {
@@ -342,6 +401,7 @@
     moves.textContent = String(history.length);
     undo.disabled = history.length === 0;
     busy = false;
+    preloadJugImages(current);
     if (isWin(state)) {
       setSource(null);
       setStatus("winStatus");
@@ -466,7 +526,6 @@
     chooseLanguage("en");
   });
 
-  preloadJugImages();
   drawGrid();
   drawRegion();
   hideMove();

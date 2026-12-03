@@ -8,9 +8,9 @@
     c: { x: 48, y: 300 }
   };
 
-  // Путь к PNG графина по ключу a/b/c и текущему объёму в литрах.
+  // Путь к WebP графина по ключу a/b/c и текущему объёму в литрах.
   function jugImagePath(key, amount) {
-    return "assets/english-club/jug" + CAP[key] + "_" + amount + ".png";
+    return "assets/english-club/jug" + CAP[key] + "_" + amount + ".webp";
   }
 
   function clone(state) {
