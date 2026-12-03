@@ -7,6 +7,8 @@
     throw new Error("ThreeJugsCore is missing; load game-core.js before game.js");
   }
 
+  var session = core.createSession();
+
   var CAP = core.CAP;
   var START = core.START;
   var CORNER = core.CORNER;
@@ -61,14 +63,11 @@
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (typeof document === "undefined") return;
 
-  var state = clone(START);
-  var history = [];
-  var source = null;
   var busy = false;
   var autoOn = false;
   var autoTimer = null;
   var AUTO_DELAY = 3000;
-  var shown = clone(START);
+  var shown = session.getState();
   var jugImages = {
     a: document.getElementById("jug-image-a"),
     b: document.getElementById("jug-image-b"),
@@ -206,9 +205,9 @@
     ["a", "b", "c"].forEach(function (key, index) {
       if (corners[index]) corners[index].textContent = pack.names[key];
     });
+    var amounts = session.getState();
     ["a", "b", "c"].forEach(function (key) {
-      var amount = Number(document.getElementById("amount-" + key).textContent);
-      jugImages[key].alt = pack.alt(CAP[key], amount);
+      jugImages[key].alt = pack.alt(CAP[key], amounts[key]);
     });
   }
 
@@ -348,13 +347,11 @@
     token.setAttribute("cy", point.y);
   }
 
-  function setSource(next) {
-    source = next;
-    Object.keys(buttons).forEach(function (key) {
-      buttons[key].classList.toggle("is-source", key === source);
+  // Только подсветка. Текст статуса задают обработчики отдельно.
+  function paintSource(key) {
+    Object.keys(buttons).forEach(function (name) {
+      buttons[name].classList.toggle("is-source", name === key);
     });
-    if (autoOn) return;
-    setStatus(source ? "chooseTo" : "chooseFrom");
   }
 
   function stopAuto() {
@@ -366,7 +363,7 @@
 
   function runAuto(path, index) {
     if (!autoOn) return;
-    if (index >= path.length || isWin(state)) {
+    if (index >= path.length || session.isWon()) {
       stopAuto();
       return;
     }
@@ -375,12 +372,14 @@
       autoTimer = null;
       if (!autoOn || busy) return;
       var step = path[index];
-      var next = pour(state, step[0], step[1]);
-      if (!next) {
+      var before = session.getState();
+      var result = session.tryPour(step[0], step[1]);
+      if (!result.ok) {
         stopAuto();
         return;
       }
-      apply(next);
+      showWin(false);
+      animate(before, result.state);
       function waitDone() {
         if (!autoOn) return;
         if (busy) {
@@ -440,7 +439,7 @@
         document.addEventListener("keydown", onWinKeydown);
       }
       win.hidden = false;
-      winMoves.textContent = String(history.length);
+      winMoves.textContent = String(session.moveCount());
       againButton.focus();
       return;
     }
@@ -454,15 +453,18 @@
   function finishFrame(current) {
     shown = clone(current);
     paintAmounts(shown);
-    moves.textContent = String(history.length);
-    undo.disabled = history.length === 0;
+    moves.textContent = String(session.moveCount());
+    undo.disabled = session.moveCount() === 0;
     busy = false;
     preloadJugImages(current);
-    if (isWin(state)) {
-      setSource(null);
+    paintSource(session.getSource());
+    if (session.isWon()) {
       setStatus("winStatus");
       showWin(true);
+      return;
     }
+    // Кадр закрывает удачный ход: источник уже сброшен. invalid сюда не доходит.
+    if (!autoOn && session.getSource() === null) setStatus("chooseFrom");
   }
 
   function hideMove() {
@@ -493,67 +495,52 @@
       paintAmounts(frameState(from, to, t), pointState);
       if (t < 1) requestAnimationFrame(frame);
       else {
-        if (history.length === 0) hideMove();
+        if (session.moveCount() === 0) hideMove();
         finishFrame(to);
       }
     }
     requestAnimationFrame(frame);
   }
 
-  function apply(next) {
-    if (!next || busy) return;
-    var previous = clone(state);
-    history.push(previous);
-    state = next;
-    showWin(false);
-    setSource(null);
-    animate(previous, state);
-  }
-
   document.querySelector(".jugs").addEventListener("click", function (event) {
     var button = event.target.closest("[data-jug]");
-    if (!button || busy || isWin(state)) return;
+    if (!button || busy) return;
     if (autoOn) stopAuto();
     var key = button.getAttribute("data-jug");
-    if (!source) {
-      setSource(key);
+    var before = session.getState();
+    var result = session.selectJug(key);
+    if (result.poured) {
+      showWin(false);
+      animate(before, result.state);
       return;
     }
-    if (source === key) {
-      setSource(null);
+    if (result.ok && !result.poured) {
+      paintSource(session.getSource());
+      setStatus(session.getSource() ? "chooseTo" : "chooseFrom");
       return;
     }
-    var next = pour(state, source, key);
-    if (!next) {
-      setSource(null);
-      setStatus("invalid");
-      return;
-    }
-    apply(next);
+    if (result.reason === "invalid") setStatus("invalid");
   });
 
   undo.addEventListener("click", function () {
-    if (!history.length || busy) return;
+    if (busy) return;
+    var before = session.getState();
+    var result = session.undo();
+    if (!result.ok) return;
     if (autoOn) stopAuto();
-    var previous = history.pop();
-    var from = clone(state);
-    state = previous;
     showWin(false);
-    setSource(null);
-    animate(from, state);
+    animate(before, result.state);
   });
 
   function reset() {
     if (busy) return;
     var fromDialog = !win.hidden;
     stopAuto();
-    history = [];
-    state = clone(START);
+    session.reset();
     if (fromDialog) winReturnFocus = null;
     showWin(false);
-    setSource(null);
     hideMove();
-    finishFrame(state);
+    finishFrame(session.getState());
     setStatus("chooseFrom");
     if (fromDialog) focusJugA();
   }
@@ -561,18 +548,20 @@
   autoButton.addEventListener("click", function () {
     if (autoOn) {
       stopAuto();
-      if (!isWin(state)) setStatus("chooseFrom");
+      if (!session.isWon()) setStatus("chooseFrom");
       return;
     }
-    if (busy || isWin(state)) return;
-    var path = solve(state);
+    if (busy || session.isWon()) return;
+    var path = solve(session.getState());
     if (!path || !path.length) {
       setStatus("autoNone");
       return;
     }
     autoOn = true;
     autoButton.textContent = ui().stop;
-    setSource(null);
+    var picked = session.getSource();
+    if (picked) session.selectJug(picked);
+    paintSource(session.getSource());
     runAuto(path, 0);
   });
 
@@ -588,7 +577,7 @@
   drawGrid();
   drawRegion();
   hideMove();
-  finishFrame(state);
+  finishFrame(session.getState());
   renderLanguage();
   scheduleCoasterLayout();
   window.addEventListener("resize", scheduleCoasterLayout);
