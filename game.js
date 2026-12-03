@@ -84,6 +84,9 @@
   var autoButton = document.getElementById("auto");
   var win = document.getElementById("win");
   var winMoves = document.getElementById("win-moves");
+  var againButton = document.getElementById("again");
+  var gameMain = document.querySelector("main");
+  var winReturnFocus = null;
   var token = document.getElementById("token");
   var moveLine = document.getElementById("move");
   var buttons = {
@@ -390,9 +393,62 @@
     }, AUTO_DELAY);
   }
 
+  function canRestoreFocus(el) {
+    if (!el || el === againButton) return false;
+    if (!el.isConnected || typeof el.focus !== "function") return false;
+    if (el.closest("[hidden], [inert]")) return false;
+    if (el.disabled || el.getAttribute("aria-disabled") === "true") return false;
+    return el.tabIndex >= 0;
+  }
+
+  function focusJugA() {
+    buttons.a.focus();
+  }
+
+  function restoreWinFocus() {
+    var saved = winReturnFocus;
+    winReturnFocus = null;
+    if (canRestoreFocus(saved)) {
+      saved.focus();
+      return;
+    }
+    focusJugA();
+  }
+
+  function onWinKeydown(event) {
+    if (event.key === "Escape" || event.key === "Esc") {
+      event.preventDefault();
+      reset();
+      return;
+    }
+    if (event.key !== "Tab") return;
+    var active = document.activeElement;
+    if (!active || !win.contains(active)) {
+      event.preventDefault();
+      againButton.focus();
+      return;
+    }
+    // inert keeps the rest of the page out, but one button does not hold Tab on itself.
+    event.preventDefault();
+  }
+
   function showWin(show) {
-    win.hidden = !show;
-    if (show) winMoves.textContent = String(history.length);
+    if (show) {
+      if (win.hidden) {
+        winReturnFocus = document.activeElement;
+        gameMain.inert = true;
+        document.addEventListener("keydown", onWinKeydown);
+      }
+      win.hidden = false;
+      winMoves.textContent = String(history.length);
+      againButton.focus();
+      return;
+    }
+    if (win.hidden) return;
+    win.hidden = true;
+    gameMain.inert = false;
+    document.removeEventListener("keydown", onWinKeydown);
+    restoreWinFocus();
   }
 
   function finishFrame(current) {
@@ -489,14 +545,17 @@
 
   function reset() {
     if (busy) return;
+    var fromDialog = !win.hidden;
     stopAuto();
     history = [];
     state = clone(START);
+    if (fromDialog) winReturnFocus = null;
     showWin(false);
     setSource(null);
     hideMove();
     finishFrame(state);
     setStatus("chooseFrom");
+    if (fromDialog) focusJugA();
   }
 
   autoButton.addEventListener("click", function () {
