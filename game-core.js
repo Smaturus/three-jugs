@@ -180,18 +180,18 @@
 
     function selectJug(key) {
       if (isWin(state)) {
-        return { ok: false, reason: "won", source: source, poured: false };
+        return { ok: false, reason: "won", source: source, poured: false, state: clone(state) };
       }
       if (key !== "a" && key !== "b" && key !== "c") {
-        return { ok: false, reason: "invalid", source: source, poured: false };
+        return { ok: false, reason: "invalid", source: source, poured: false, state: clone(state) };
       }
       if (!source) {
         source = key;
-        return { ok: true, reason: null, source: source, poured: false };
+        return { ok: true, reason: null, source: source, poured: false, state: clone(state) };
       }
       if (source === key) {
         source = null;
-        return { ok: true, reason: null, source: null, poured: false };
+        return { ok: true, reason: null, source: null, poured: false, state: clone(state) };
       }
       var result = tryPour(source, key);
       return {

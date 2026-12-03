@@ -119,13 +119,21 @@ test("session applies valid moves and rejects invalid ones", function () {
 
 test("session selectJug handles source toggle and pour", function () {
   var session = game.createSession();
-  assert.equal(session.selectJug("a").source, "a");
-  assert.equal(session.selectJug("a").source, null);
+  var picked = session.selectJug("a");
+  assert.equal(picked.source, "a");
+  assert.deepEqual(picked.state, game.START);
+  picked.state.a = 0;
+  assert.deepEqual(session.getState(), game.START);
+
+  var cleared = session.selectJug("a");
+  assert.equal(cleared.source, null);
+  assert.deepEqual(cleared.state, game.START);
 
   session.selectJug("a");
   var poured = session.selectJug("b");
   assert.equal(poured.ok, true);
   assert.equal(poured.poured, true);
+  assert.deepEqual(poured.state, { a: 3, b: 5, c: 0 });
   assert.deepEqual(session.getState(), { a: 3, b: 5, c: 0 });
   assert.deepEqual(session.getHistory(), [{ a: 8, b: 0, c: 0 }]);
 
@@ -133,8 +141,11 @@ test("session selectJug handles source toggle and pour", function () {
   var invalid = session.selectJug("b");
   assert.equal(invalid.ok, false);
   assert.equal(invalid.reason, "invalid");
+  assert.deepEqual(invalid.state, { a: 3, b: 5, c: 0 });
 
-  assert.equal(session.selectJug("x").ok, false);
+  var badKey = session.selectJug("x");
+  assert.equal(badKey.ok, false);
+  assert.deepEqual(badKey.state, { a: 3, b: 5, c: 0 });
   assert.equal(session.setSource("z"), "a");
   assert.equal(session.setSource(null), null);
 });
@@ -178,6 +189,7 @@ test("session blocks moves after win and reports completion", function () {
   var selectBlocked = session.selectJug("a");
   assert.equal(selectBlocked.ok, false);
   assert.equal(selectBlocked.reason, "won");
+  assert.deepEqual(selectBlocked.state, { a: 4, b: 4, c: 0 });
 });
 
 test("session can reach win through solve path", function () {
